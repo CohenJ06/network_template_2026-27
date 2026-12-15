@@ -12,3 +12,31 @@
 
 #include <memory>
 
+class Server {
+
+public:
+	void init();
+	void run();
+	void listen(sf::TcpSocket& c_socket);
+	void send(std::string buffer, sf::TcpSocket& c_socket);
+	void input();
+
+
+private:
+	std::vector<std::thread>wrokers;
+	std::vector<std::unique_ptr<sf::TcpSocket>> connections;
+
+	std::unique_ptr<sf::TcpListener> listener;
+
+	bool running = true;
+	std::mutex mutex;
+
+
+
+
+
+
+
+
+};
+

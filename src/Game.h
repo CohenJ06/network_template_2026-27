@@ -2,7 +2,12 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include <memory>
 #include "Board.h"
+#include"Server.h"
+#include"Client.h"
+
+enum GameState {MENU, GAME};
 
 class Game
 {
@@ -20,7 +25,15 @@ class Game
 
  private:
 	sf::RenderWindow& window;
-
 	std::shared_ptr<Board> board;
+
+	std::unique_ptr<Server> server;
+	std::unique_ptr<Client> client;
+
+	GameState game_state = MENU;
+
+	sf::Font font;
+	std::unique_ptr<sf::Text> host_text;
+	std::unique_ptr<sf::Text> join_text;
 };
 

@@ -19,10 +19,7 @@ bool Game::init()
     board = std::make_shared<Board>(window);
     board->init();   
 
-    if (!font.openFromFile("../Data/Fonts/OpenSans-Bold.tt"))
-    {
-        return false;
-    }
+    font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf");       
     host_text = std::make_unique<sf::Text>(font, "Host Game", 50);
     join_text = std::make_unique<sf::Text>(font, "Join Game", 50);
 

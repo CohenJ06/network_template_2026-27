@@ -23,6 +23,8 @@ bool Game::init()
     host_text = std::make_unique<sf::Text>(font, "Host Game", 50);
     join_text = std::make_unique<sf::Text>(font, "Join Game", 50);
 
+    host_text->setPosition({ 950.f, 280.f });
+    join_text->setPosition({ 950.f, 420.f });
     return true;
 }
 
@@ -61,6 +63,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             std::cout << "Attempting to connect to Server.\n";
             client = std::make_unique<Client>();
             client->connect();
+            client->run();
         }
     }
 }

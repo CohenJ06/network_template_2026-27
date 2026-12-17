@@ -19,11 +19,12 @@ public:
 	void run();
 	void listen(sf::TcpSocket& c_socket);
 	void send(std::string buffer, sf::TcpSocket& c_socket);
+	void relay(std::string buffer, sf::TcpSocket& c_socket);
 	void input();
 
 
 private:
-	std::vector<std::thread>wrokers;
+	std::vector<std::thread>workers;
 	std::vector<std::unique_ptr<sf::TcpSocket>> connections;
 
 	std::unique_ptr<sf::TcpListener> listener;

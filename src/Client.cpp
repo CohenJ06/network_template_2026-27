@@ -60,6 +60,8 @@ void Client::run()
 		std::cout << buffer << std::endl;
 	}
 }
+
+//keep just incase
 //void Client::run()
 //{
 //	running = true;

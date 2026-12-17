@@ -55,7 +55,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             std::cout << "Creating Server.\n";
             server = std::make_unique<Server>();
             server->init();
-            server->run();
+            //server->run();
             server_thread = std::thread([this] {server->run();});
             server_thread.detach();
         }

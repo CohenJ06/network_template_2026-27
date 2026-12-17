@@ -3,6 +3,7 @@
 
 #include <SFML/Graphics.hpp>
 #include <memory>
+#include<thread>
 #include "Board.h"
 #include"Server.h"
 #include"Client.h"
@@ -26,7 +27,8 @@ class Game
  private:
 	sf::RenderWindow& window;
 	std::shared_ptr<Board> board;
-
+	std::thread server_thread;
+	std::thread client_thread;
 	std::unique_ptr<Server> server;
 	std::unique_ptr<Client> client;
 

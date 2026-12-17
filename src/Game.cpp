@@ -46,7 +46,7 @@ void Game::render()
 
 void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
-    //board->mouseButtonPressed(event);
+    
     if (game_state == MENU)
     {
         if (host_text->getGlobalBounds().contains(sf::Vector2f(event->position)))
@@ -56,6 +56,8 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             server = std::make_unique<Server>();
             server->init();
             server->run();
+            server_thread = std::thread([this] {server->run();});
+            server_thread.detach();
         }
         else if (join_text->getGlobalBounds().contains(sf::Vector2f(event->position)))
         {
@@ -63,8 +65,17 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             std::cout << "Attempting to connect to Server.\n";
             client = std::make_unique<Client>();
             client->connect();
-            client->run();
+            if (client->connected)
+            {
+                client_thread = std::thread([this] {client->run();});
+                client_thread.detach();
+            }
+            //client->run();
         }
+    }
+    else 
+    {
+        board->mouseButtonPressed(event);
     }
 }
 

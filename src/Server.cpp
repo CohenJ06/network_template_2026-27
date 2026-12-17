@@ -37,7 +37,7 @@ void Server::run()
 			{
 				if (connections[i]->getRemotePort() == c_sock.getRemotePort())
 				{
-					connections.erase(std::next(connections.begin(), 1));
+					connections.erase(std::next(connections.begin(), i));
 					break;
 				}
 			}

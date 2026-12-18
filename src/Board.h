@@ -3,6 +3,7 @@
 #include <vector>
 #include "Tile.h"
 #include "Player.h"
+#include <functional>
 
 enum Colour // This ordering is important!
 {
@@ -21,6 +22,9 @@ public:
 	void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void endTurn();
+	void setLocalPlayer(int id) { local_player = id; };
+	void setMoveCallback(std::function<void(sf::Vector2i, sf::Vector2i)> cb) { on_move = cb; };
+	void applyRemoteMove(sf::Vector2i from, sf::Vector2i to);
 
 private:
 	sf::RenderWindow& window;
@@ -43,6 +47,8 @@ private:
 
 	//Players to own the pieces
 	std::vector<std::unique_ptr<Player>> players;
+	int local_player = -1;
+	std::function<void(sf::Vector2i, sf::Vector2i) > on_move;
 
 	//Mouse interactions with the board & pieces Maybe change these to weak pointers
 	std::shared_ptr<Piece> held_piece = nullptr;

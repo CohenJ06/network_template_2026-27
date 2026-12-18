@@ -91,6 +91,10 @@ void Board::init()
 
 void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
+    if (local_player != -1 && current_turn != local_player)
+    {
+        return;
+    }
     if (hover_tile != nullptr && hover_tile->getPiece() != nullptr)
     {
         if (hover_tile->getPiece()->getPlayerID() == current_turn)
@@ -127,6 +131,10 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
                 std::cout << "Piece moved from (" << piece->getOrigin().x << "," << piece->getOrigin().y
                     << ") to (" << piece->getDestination().x << "," << piece->getDestination().y << ")." << std::endl;
                 //If the piece has been placed, and it's not where it came from, end the turn
+                if (on_move)
+                {
+                    on_move(piece->getOrigin(), piece->getDestination());
+                }
                 endTurn();
             }
         }
@@ -216,4 +224,13 @@ void Board::endTurn()
     {
         current_turn = 0;
     }
+}
+
+void Board::applyRemoteMove(sf::Vector2i from, sf::Vector2i to)
+{
+    auto inBounds = [&](sf::Vector2i p) {return p.x >= 0 && p.y >= 00 && p.x < grid_size.x && p.y < grid_size.y;};
+    if (!inBounds(from) || !inBounds(to)) return;
+
+    grid[from.x + from.y * grid_size.x]->movePiece(*grid[to.x+to.y*grid_size.x]);
+    endTurn();
 }

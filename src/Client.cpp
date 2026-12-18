@@ -19,75 +19,81 @@ void Client::connect()
 	}
 }
 
-void Client::input() 
-{
-	while (running)
-	{
-		std::string str;
-		std::getline(std::cin, str);
-		std::cin.clear();
+//void Client::input() 
+//{
+//	while (running)
+//	{
+//		std::string str;
+//		std::getline(std::cin, str);
+//		std::cin.clear();
+//
+//		if (connected)
+//		{
+//			socket->send(reinterpret_cast<char*>(str.data()), str.length());
+//		}
+//	}
+//}
 
-		if (connected)
-		{
-			socket->send(reinterpret_cast<char*>(str.data()), str.length());
-		}
-	}
-}
 
+//void Client::run()
+//{
+//	running = true;
+//	std::thread input_thread([this] { input(); });
+//	input_thread.detach();
+//
+//	char buffer[1028];
+//	while (running && connected)
+//	{
+//		std::size_t received = 0;
+//		sf::Socket::Status status = socket->receive(buffer, sizeof(buffer) - 1, received);
+//
+//		if (status != sf::Socket::Status::Done)
+//		{
+//			connected = false;
+//			running = false;
+//			std::cout << "Disconnected from server\n";
+//			socket->disconnect();
+//			break;
+//		}
+//
+//		buffer[received] = '\0';
+//		std::cout << buffer << std::endl;
+//	}
+//}
 
 void Client::run()
 {
 	running = true;
-	std::thread input_thread([this] { input(); });
-	input_thread.detach();
-
-	char buffer[1028];
 	while (running && connected)
 	{
-		std::size_t received = 0;
-		sf::Socket::Status status = socket->receive(buffer, sizeof(buffer) - 1, received);
-
-		if (status != sf::Socket::Status::Done)
+		sf::Packet packet;
+		if (socket->receive(packet) != sf::Socket::Status::Done)
 		{
 			connected = false;
 			running = false;
-			std::cout << "Disconnected from server\n";
-			socket->disconnect();
+			std::cout << "Disconnected From Server\n";
 			break;
 		}
-
-		buffer[received] = '\0';
-		std::cout << buffer << std::endl;
+		std::lock_guard<std::mutex> lck(incoming_mutex);
+		incoming.push(packet);
+	}
+}
+void Client::sendPacket(sf::Packet& packet)
+{
+	if (connected)
+	{
+		socket->send(packet);
 	}
 }
 
-//keep just incase
-//void Client::run()
-//{
-//	running = true;
-//	std::thread input_thread([&] {input(); });
-//	input_thread.detach();
-//
-//	while (running)
-//	{
-//		char static_buffer[1828];
-//		while (connected)
-//		{
-//			std::size_t received;
-//			sf::Socket::Status status = socket->receive(static_buffer, 1028, received);
-//
-//			if (status == sf::Socket::Status::Disconnected)
-//			{
-//				connected = false;
-//				std::cout << "Clean disconnection \n";
-//				socket->disconnect();
-//				break;
-//			}
-//			else
-//			{
-//				if (received < 1028) static_buffer[received] = '\0';
-//				std::cout << static_buffer << std::endl;
-//			}
-//		}
-//	}
-//}
+bool Client::poll(sf::Packet& out)
+{
+	std::lock_guard<std::mutex> lck(incoming_mutex);
+	if (incoming.empty())
+	{
+		return false;
+	}
+	out = incoming.front();
+	incoming.pop();
+	return true;
+}

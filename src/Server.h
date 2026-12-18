@@ -10,6 +10,8 @@
 
 #include <mutex>
 
+#include <queue>
+
 #include <memory>
 
 class Server {
@@ -18,9 +20,9 @@ public:
 	void init();
 	void run();
 	void listen(sf::TcpSocket& c_socket);
-	void send(std::string buffer, sf::TcpSocket& c_socket);
-	void relay(std::string buffer, sf::TcpSocket& c_socket);
-	void input();
+	void sendPacket(sf::Packet& packet);
+	void relay(sf::Packet& packet, sf::TcpSocket& from);
+	bool poll(sf::Packet& out);
 
 
 private:
@@ -32,7 +34,8 @@ private:
 	bool running = true;
 	std::mutex mutex;
 
-
+	std::queue<sf::Packet> incoming;
+	std::mutex incoming_mutex;
 
 
 
